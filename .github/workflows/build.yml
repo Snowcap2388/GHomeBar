@@ -1,0 +1,37 @@
+name: Build GHomeBar
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build GHomeBar (Release, ad-hoc signed)
+        run: |
+          xcodebuild \
+            -project GHomeBar.xcodeproj \
+            -scheme GHomeBar \
+            -configuration Release \
+            -derivedDataPath build \
+            DEVELOPMENT_TEAM="" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            ENABLE_HARDENED_RUNTIME=NO \
+            build
+
+      - name: Zip GHomeBar.app
+        run: |
+          cd build/Build/Products/Release
+          zip -r ../../../../GHomeBar-macOS.zip GHomeBar.app
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GHomeBar-macOS
+          path: GHomeBar-macOS.zip
