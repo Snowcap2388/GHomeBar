@@ -14,59 +14,45 @@ struct ContentView: View {
         ZStack {
             VStack(spacing: 0) {
                 HStack(spacing: 10) {
-                    Text("GHomeBar")
-                        .font(.headline)
-
-                    Spacer()
-
                     Button { store.goBack() } label: {
                         Image(systemName: "chevron.left")
                     }
-                    .buttonStyle(.borderless)
                     .disabled(!store.canGoBack)
                     .help("Back")
 
                     Button { store.goForward() } label: {
                         Image(systemName: "chevron.right")
                     }
-                    .buttonStyle(.borderless)
                     .disabled(!store.canGoForward)
                     .help("Forward")
 
                     Button { store.reload() } label: {
                         Image(systemName: "arrow.clockwise")
                     }
-                    .buttonStyle(.borderless)
                     .help("Reload")
 
                     Button { store.goHome() } label: {
                         Image(systemName: "house")
                     }
-                    .buttonStyle(.borderless)
                     .help("Go to Google Home")
 
+                    Text("GHomeBar")
+                        .font(.headline)
+                        .padding(.leading, 4)
+
+                    Spacer()
+
                     Menu {
-                        Button("Go to Google Home") {
-                            store.goHome()
-                        }
-                        Button("Sign In to Google…") {
-                            store.goToSignIn()
-                        }
-                        Button("Reload") {
-                            store.reload()
-                        }
+                        Button("Go to Google Home") { store.goHome() }
+                        Button("Sign In to Google") { store.signIn() }
+                        Button("Reset Cookies & Sign In") { store.resetCookiesAndSignIn() }
 
                         Divider()
-
-                        Button("Reset Cookies & Sign In") {
-                            store.resetCookiesAndSignIn()
-                        }
-
-                        Divider()
-
                         Button("menu.about") {
                             showAbout = true
                         }
+
+                        Divider()
                         Button("menu.quit") {
                             NSApplication.shared.terminate(nil)
                         }
@@ -78,12 +64,11 @@ struct ContentView: View {
                     .menuStyle(.borderlessButton)
                     .fixedSize()
                 }
-                .padding(.horizontal)
-                .padding(.vertical, 10)
+                .buttonStyle(.borderless)
+                .padding()
 
                 Divider()
-                WebViewWrapper(webView: store.webView)
-                    .disabled(showAbout)
+                WebViewWrapper(webView: store.webView).disabled(showAbout)
             }
             .background(Color(nsColor: .windowBackgroundColor))
 
