@@ -2,6 +2,10 @@
 //  ContentView.swift
 //  GHomeBar
 //
+//  Toolbar adds back / forward / reload / home, and the menu gains
+//  explicit Google Home, sign-in, and reset-cookies actions so a
+//  signed-out session is always recoverable from inside the app.
+//
 
 import SwiftUI
 import WebKit
@@ -14,45 +18,68 @@ struct ContentView: View {
         ZStack {
             VStack(spacing: 0) {
                 HStack(spacing: 10) {
-                    Button { store.goBack() } label: {
-                        Image(systemName: "chevron.left")
-                    }
-                    .disabled(!store.canGoBack)
-                    .help("Back")
-
-                    Button { store.goForward() } label: {
-                        Image(systemName: "chevron.right")
-                    }
-                    .disabled(!store.canGoForward)
-                    .help("Forward")
-
-                    Button { store.reload() } label: {
-                        Image(systemName: "arrow.clockwise")
-                    }
-                    .help("Reload")
-
-                    Button { store.goHome() } label: {
-                        Image(systemName: "house")
-                    }
-                    .help("Go to Google Home")
-
                     Text("GHomeBar")
                         .font(.headline)
-                        .padding(.leading, 4)
 
                     Spacer()
 
+                    toolbarButton(
+                        systemName: "chevron.left",
+                        label: "Back",
+                        isEnabled: store.canGoBack
+                    ) {
+                        store.goBack()
+                    }
+
+                    toolbarButton(
+                        systemName: "chevron.right",
+                        label: "Forward",
+                        isEnabled: store.canGoForward
+                    ) {
+                        store.goForward()
+                    }
+
+                    toolbarButton(
+                        systemName: "arrow.clockwise",
+                        label: "Reload",
+                        isEnabled: true
+                    ) {
+                        store.reload()
+                    }
+
+                    toolbarButton(
+                        systemName: "house",
+                        label: "Google Home",
+                        isEnabled: true
+                    ) {
+                        store.goHome()
+                    }
+
                     Menu {
-                        Button("Go to Google Home") { store.goHome() }
-                        Button("Sign In to Google") { store.signIn() }
-                        Button("Reset Cookies & Sign In") { store.resetCookiesAndSignIn() }
+                        Button("Go to Google Home") {
+                            store.goHome()
+                        }
+
+                        Button("Sign In to Google") {
+                            store.signIn()
+                        }
+
+                        Button("Reset Cookies & Sign In") {
+                            store.resetCookiesAndSignIn()
+                        }
+
+                        Button("Open in Default Browser") {
+                            store.openHomeInDefaultBrowser()
+                        }
 
                         Divider()
+
                         Button("menu.about") {
                             showAbout = true
                         }
 
                         Divider()
+
                         Button("menu.quit") {
                             NSApplication.shared.terminate(nil)
                         }
@@ -62,13 +89,17 @@ struct ContentView: View {
                             .foregroundColor(.primary)
                     }
                     .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
                     .fixedSize()
+                    .help("More")
                 }
-                .buttonStyle(.borderless)
-                .padding()
+                .padding(.horizontal)
+                .padding(.vertical, 10)
 
                 Divider()
-                WebViewWrapper(webView: store.webView).disabled(showAbout)
+
+                WebViewWrapper(webView: store.webView)
+                    .disabled(showAbout)
             }
             .background(Color(nsColor: .windowBackgroundColor))
 
@@ -79,6 +110,25 @@ struct ContentView: View {
             }
         }
         .edgesIgnoringSafeArea(.horizontal)
+    }
+
+    private func toolbarButton(
+        systemName: String,
+        label: String,
+        isEnabled: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 13, weight: .medium))
+                .frame(width: 18, height: 18)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .opacity(isEnabled ? 1 : 0.35)
+        .help(Text(verbatim: label))
+        .accessibilityLabel(Text(verbatim: label))
     }
 }
 
